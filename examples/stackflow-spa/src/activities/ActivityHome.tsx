@@ -348,6 +348,7 @@ const ActivityHome: StaticActivityComponentType<"ActivityHome"> = ({ params }) =
       items: [
         { title: "Accordion", onClick: () => push("ActivityAccordion", {}) },
         { title: "HelpBubble", onClick: () => push("ActivityHelpBubble", {}) },
+        { title: "Popover", onClick: () => push("ActivityPopover", {}) },
         { title: "Badge", onClick: () => push("ActivityBadge", {}) },
         { title: "MannerTempLevel", onClick: () => push("ActivityMannerTempLevel", {}) },
         { title: "ErrorState", onClick: () => push("ActivityErrorState", {}) },

@@ -56,6 +56,8 @@ export { vars as menuSheet } from "./menu-sheet";
 export { vars as menu } from "./menu";
 export { vars as notificationBadge } from "./notification-badge";
 export { vars as pageBanner } from "./page-banner";
+export { vars as popoverCloseButton } from "./popover-close-button";
+export { vars as popover } from "./popover";
 export { vars as progressCircle } from "./progress-circle";
 export { vars as radioGroup } from "./radio-group";
 export { vars as radio } from "./radio";

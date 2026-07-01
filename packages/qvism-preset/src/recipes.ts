@@ -51,6 +51,7 @@ import menuSheet from "./recipes/menu-sheet";
 import menuSheetItem from "./recipes/menu-sheet-item";
 import { notificationBadge, notificationBadgePositioner } from "./recipes/notification-badge";
 import pageBanner from "./recipes/page-banner";
+import popover from "./recipes/popover";
 import progressCircle from "./recipes/progress-circle";
 import pullToRefresh from "./recipes/pull-to-refresh";
 import radio from "./recipes/radio";
@@ -137,6 +138,7 @@ export const recipes = {
   notificationBadge,
   notificationBadgePositioner,
   pageBanner,
+  popover,
   progressCircle,
   pullToRefresh,
   radio,

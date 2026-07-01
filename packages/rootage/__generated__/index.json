@@ -183,6 +183,12 @@
       "path": "/components/page-banner.json"
     },
     {
+      "path": "/components/popover-close-button.json"
+    },
+    {
+      "path": "/components/popover.json"
+    },
+    {
       "path": "/components/progress-circle.json"
     },
     {
