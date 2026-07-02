@@ -87,6 +87,7 @@ export const { Stack, actions, stepActions } = stackflow({
     ActivityPerfCheck: lazy(() => import("../activities/ActivityPerfCheck")),
     ActivityPluginBasicUI: lazy(() => import("../activities/ActivityPluginBasicUI")),
     ActivityPopover: lazy(() => import("../activities/ActivityPopover")),
+    ActivityPopoverPlayground: lazy(() => import("../activities/ActivityPopoverPlayground")),
     ActivityPopTest: lazy(() => import("../activities/ActivityPopTest")),
     ActivityRadioGroup: lazy(() => import("../activities/ActivityRadioGroup")),
     ActivityReactionButton: lazy(() => import("../activities/ActivityReactionButton")),
