@@ -325,6 +325,82 @@ data:
   `);
 });
 
+test("getComponentSpecMjs exposes inline gradient as structured stops and serialized", () => {
+  const yaml = `
+kind: ComponentSpec
+metadata:
+  id: test
+  name: test
+data:
+  schema:
+    slots:
+      - name: root
+        properties:
+          - name: gradient
+            type: gradient
+  definitions:
+    base:
+      enabled:
+        root:
+          gradient:
+            type: gradient
+            value:
+              - color: "#00000000"
+                position: 0
+              - color: "#00000014"
+                position: 0.29
+              - color: "#000000ff"
+                position: 1
+`;
+  const model = Authoring.parseComponentSpecDocument(YAML.parse(yaml));
+
+  const result = getComponentSpecMjs(model.data);
+
+  // 구조화된 stops를 노출하고, position은 0~1 raw 값을 그대로 보존한다
+  expect(result).toContain('"stops"');
+  expect(result).toContain('"position": 0.29');
+  // 정적 사용을 위한 CSS 직렬화 문자열도 함께 노출한다
+  expect(result).toContain('"serialized"');
+});
+
+test("getComponentSpecDts injects property JSDoc on the real property only, not gradient stop keys", () => {
+  const yaml = `
+kind: ComponentSpec
+metadata:
+  id: test
+  name: test
+data:
+  schema:
+    slots:
+      root:
+        properties:
+          color:
+            type: color
+            description: COLOR_DESC
+          gradient:
+            type: gradient
+  definitions:
+    base:
+      enabled:
+        root:
+          color: "#ffffff"
+          gradient:
+            type: gradient
+            value:
+              - color: "#00000000"
+                position: 0
+              - color: "#000000ff"
+                position: 1
+`;
+  const model = Authoring.parseComponentSpecDocument(YAML.parse(yaml));
+
+  const result = getComponentSpecDts(model.data);
+
+  // color 프로퍼티 description은 실제 color 프로퍼티에만 1회 주입돼야 한다.
+  // gradient stop 내부의 "color" 키에 오주입되면(들여쓰기 앵커링 부재) 개수가 늘어난다.
+  expect((result.match(/COLOR_DESC/g) || []).length).toBe(1);
+});
+
 test("getComponentSpecDts should generate typescript definitions", () => {
   const yaml = `
 kind: ComponentSpec
