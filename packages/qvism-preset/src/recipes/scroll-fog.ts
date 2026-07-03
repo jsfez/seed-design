@@ -1,6 +1,25 @@
 import { defineRecipe } from "../utils/define";
 import { scrollFog as vars } from "../vars/component";
 
+// rootage가 노출한 gradient stops(0~1 raw position)를 그대로 사용해 4방향 fog 마스크를 만든다.
+const fogStops = vars.base.enabled.root.gradient.stops;
+
+const buildMask = (direction: string, scrollableVar: string, sizeVar: string) =>
+  `linear-gradient(${direction}, ${fogStops
+    .map(({ color, position }) =>
+      position === 0
+        ? `${color} 0`
+        : `${color} calc(var(${scrollableVar}) * var(${sizeVar}) * ${position})`,
+    )
+    .join(", ")})`;
+
+const maskImage = [
+  buildMask("to bottom", "--scrollable-top", "--scroll-fog-size-top"),
+  buildMask("to top", "--scrollable-bottom", "--scroll-fog-size-bottom"),
+  buildMask("to right", "--scrollable-left", "--scroll-fog-size-left"),
+  buildMask("to left", "--scrollable-right", "--scroll-fog-size-right"),
+].join(", ");
+
 const scrollFog = defineRecipe({
   name: "scroll-fog",
   base: {
@@ -9,22 +28,9 @@ const scrollFog = defineRecipe({
     height: "100%",
     width: "100%",
 
-    "--scroll-fog-from-color": vars.base.enabled.root.fromColor,
-    "--scroll-fog-to-color": vars.base.enabled.root.toColor,
-
     // 4-directional gradients for fog effect
-    maskImage: [
-      "linear-gradient(to bottom, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-top) * var(--scroll-fog-size-top)))",
-      "linear-gradient(to top, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-bottom) * var(--scroll-fog-size-bottom)))",
-      "linear-gradient(to right, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-left) * var(--scroll-fog-size-left)))",
-      "linear-gradient(to left, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-right) * var(--scroll-fog-size-right)))",
-    ].join(", "),
-    WebkitMaskImage: [
-      "linear-gradient(to bottom, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-top) * var(--scroll-fog-size-top)))",
-      "linear-gradient(to top, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-bottom) * var(--scroll-fog-size-bottom)))",
-      "linear-gradient(to right, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-left) * var(--scroll-fog-size-left)))",
-      "linear-gradient(to left, var(--scroll-fog-from-color) 0, var(--scroll-fog-to-color) calc(var(--scrollable-right) * var(--scroll-fog-size-right)))",
-    ].join(", "),
+    maskImage,
+    WebkitMaskImage: maskImage,
     maskSize: "100% 100%, 100% 100%, 100% 100%, 100% 100%",
     WebkitMaskSize: "100% 100%, 100% 100%, 100% 100%, 100% 100%",
     maskRepeat: "no-repeat",
