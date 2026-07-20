@@ -3,21 +3,21 @@ import * as React from "react";
 export interface PressScaleOptions {
   /**
    * How deep the element is visually "pushed in", in pixels.
-   * The absolute shrink amount stays close to this value regardless of element size.
+   * The dimension that determines the perspective shrinks by exactly this many pixels.
    * @default 2
    */
   depth?: number;
 
   /**
    * Divisor applied to width when deriving the perspective distance.
-   * Caps the horizontal shrink of wide elements at roughly `widthDivisor * depth` pixels.
+   * Caps the horizontal shrink of wide elements at exactly `widthDivisor * depth` pixels.
    * @default 3
    */
   widthDivisor?: number;
 
   /**
    * Lower bound of the perspective distance, in pixels.
-   * Prevents very small elements from shrinking more than `depth / (minPerspective + depth)`.
+   * Prevents very small elements from shrinking more than `depth / minPerspective`.
    * @default 24
    */
   minPerspective?: number;
@@ -26,11 +26,12 @@ export interface PressScaleOptions {
 /**
  * Computes the pressed scale ratio for an element of the given size.
  *
- * Model: the element is pushed `depth`px away from a viewer at distance
- * `p = max(height, width / widthDivisor, minPerspective)`, which projects to a
- * uniform `scale = p / (p + depth)` — equivalent to CSS
- * `perspective(p) translateZ(-depth)` but applied as a plain `scale` value.
- * Adapted from react-spectrum S2's pressScale.
+ * Model: with `p = max(height, width / widthDivisor, minPerspective)`, the
+ * element scales by `(p - depth) / p` — equivalent to CSS
+ * `perspective(p - depth) translateZ(-depth)` but applied as a plain `scale`
+ * value. First-order variant of react-spectrum S2's `p / (p + depth)`, chosen
+ * so the pressed size lands exactly `depth`px smaller along the dimension that
+ * decided `p`. Clamped at 0 for degenerate `p <= depth`.
  */
 export function computePressScale(
   size: { width: number; height: number },
@@ -39,7 +40,7 @@ export function computePressScale(
   const { depth = 2, widthDivisor = 3, minPerspective = 24 } = options ?? {};
 
   const perspective = Math.max(size.height, size.width / widthDivisor, minPerspective);
-  return perspective / (perspective + depth);
+  return Math.max(0, (perspective - depth) / perspective);
 }
 
 const PressScaleConfigContext = React.createContext<PressScaleOptions | null>(null);
