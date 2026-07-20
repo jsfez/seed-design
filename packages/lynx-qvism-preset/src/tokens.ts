@@ -97,7 +97,7 @@ export const tokens = {
   --seed-radius-r1_5: 6px;
   --seed-radius-r2: 8px;
   --seed-radius-r2_5: 10px;
-  --seed-radius-r3: 12px;
+  --seed-radius-r3: 24px;
   --seed-radius-r3_5: 14px;
   --seed-radius-r4: 16px;
   --seed-radius-r5: 20px;

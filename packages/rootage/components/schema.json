@@ -594,7 +594,7 @@
         { "const": "$radius.r1_5", "title": "$radius.r1_5", "description": "default: 6px", "markdownDescription": "- default: `6px`" },
         { "const": "$radius.r2", "title": "$radius.r2", "description": "default: 8px", "markdownDescription": "- default: `8px`" },
         { "const": "$radius.r2_5", "title": "$radius.r2_5", "description": "default: 10px", "markdownDescription": "- default: `10px`" },
-        { "const": "$radius.r3", "title": "$radius.r3", "description": "default: 12px", "markdownDescription": "- default: `12px`" },
+        { "const": "$radius.r3", "title": "$radius.r3", "description": "default: 24px", "markdownDescription": "- default: `24px`" },
         { "const": "$radius.r3_5", "title": "$radius.r3_5", "description": "default: 14px", "markdownDescription": "- default: `14px`" },
         { "const": "$radius.r4", "title": "$radius.r4", "description": "default: 16px", "markdownDescription": "- default: `16px`" },
         { "const": "$radius.r5", "title": "$radius.r5", "description": "default: 20px", "markdownDescription": "- default: `20px`" },
