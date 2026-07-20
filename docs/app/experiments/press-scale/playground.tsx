@@ -183,28 +183,36 @@ function NoteRow({ children }: { children: React.ReactNode }) {
   );
 }
 
-interface SpecimenRowProps {
+interface ActionButtonPairRowsProps {
+  raceLabel: string;
   size: keyof typeof LEGACY_PRESSED_SCALE;
   variant: Variant;
-  customWidth: number;
-  customHeight: number;
+  /** Custom dimensions; omitted for the natural-size pair. */
+  width?: number;
+  height?: number;
   options: Required<PressScaleOptions>;
   hold: boolean;
 }
 
-function SpecimenRow({
+// One dynamic + static pair with its own readout and candidate race, so the
+// custom-size pair gets its own race instead of borrowing the natural one's.
+function ActionButtonPairRows({
+  raceLabel,
   size,
   variant,
-  customWidth,
-  customHeight,
+  width,
+  height,
   options,
   hold,
-}: SpecimenRowProps) {
+}: ActionButtonPairRowsProps) {
   const [ref, measured] = useMeasuredSize();
 
   const scale = computePressScale(measured, options);
   const legacyScale = LEGACY_PRESSED_SCALE[size];
-  const customSizeStyle = { width: customWidth, height: customHeight, minHeight: customHeight };
+  const sizeStyle = {
+    ...(width && { width }),
+    ...(height && { height, minHeight: height }),
+  };
 
   return (
     <>
@@ -215,35 +223,17 @@ function SpecimenRow({
               ref={ref}
               size={size}
               variant={variant}
+              style={sizeStyle}
               {...(hold && { "data-active": "" })}
             >
               dynamic
             </ActionButton>
-            {/* Static partners use the raw recipe class so usePressScale
+            {/* Static partner uses the raw recipe class so usePressScale
                 doesn't overwrite the inline --seed-pressed-scale. */}
             <button
               type="button"
               className={actionButton({ variant, size })}
-              style={{ "--seed-pressed-scale": legacyScale } as React.CSSProperties}
-              {...(hold && { "data-active": "" })}
-            >
-              {legacyScale}
-            </button>
-            <div aria-hidden className="w-px self-stretch bg-fd-border" />
-            <ActionButton
-              size={size}
-              variant={variant}
-              style={customSizeStyle}
-              {...(hold && { "data-active": "" })}
-            >
-              dynamic
-            </ActionButton>
-            <button
-              type="button"
-              className={actionButton({ variant, size })}
-              style={
-                { ...customSizeStyle, "--seed-pressed-scale": legacyScale } as React.CSSProperties
-              }
+              style={{ ...sizeStyle, "--seed-pressed-scale": legacyScale } as React.CSSProperties}
               {...(hold && { "data-active": "" })}
             >
               {legacyScale}
@@ -254,7 +244,7 @@ function SpecimenRow({
       </tr>
       <NoteRow>
         <CandidateRace
-          label={size}
+          label={raceLabel}
           measured={measured}
           options={options}
           legacyScale={legacyScale}
@@ -487,10 +477,11 @@ export function PressScalePlayground() {
         </Chip>
       </div>
       <p className="mt-3 text-xs text-fd-muted-foreground">
-        각 행의 버튼 4개 중 왼쪽 쌍은 기본 크기, 오른쪽 쌍은 custom 크기 슬라이더를 따른다. 쌍마다
-        dynamic이 동적 계산, 숫자 버튼이 기존 고정 scale이다(xsmall 0.95 · small/medium 0.97 ·
-        large 0.98). 버튼을 누르고 있거나 아래 '누른 상태 고정'을 켜면 축소가 보인다. 표 수치는 각
-        행 첫 버튼 기준이고, OS 모션 감소 설정이 켜져 있으면 축소되지 않는다.
+        각 행은 dynamic(동적 계산) · 숫자(기존 고정 scale) 버튼 쌍이다. 기존 고정 scale은 xsmall
+        0.95 · small/medium 0.97 · large 0.98. size마다 기본 크기 행과, custom 크기 슬라이더를
+        따르는 custom 행이 하나씩 있다. 버튼을 누르고 있거나 아래 '누른 상태 고정'을 켜면 축소가
+        보인다. 표 수치는 각 행 dynamic 버튼 기준이고, OS 모션 감소 설정이 켜져 있으면 축소되지
+        않는다.
       </p>
 
       <section className="mt-8 flex flex-col gap-3">
@@ -512,7 +503,9 @@ export function PressScalePlayground() {
               </span>
               <ul className="flex list-disc flex-col gap-0.5 pl-4">
                 <li>키우면 — 모든 요소의 눌림이 비례해서 깊어진다.</li>
-                <li>줄이면 — 같은 비율로 전부 약해진다. 1px 아래로는 눌림이 거의 지각되지 않는다.</li>
+                <li>
+                  줄이면 — 같은 비율로 전부 약해진다. 1px 아래로는 눌림이 거의 지각되지 않는다.
+                </li>
               </ul>
             </div>
           }
@@ -537,7 +530,10 @@ export function PressScalePlayground() {
                 </span>
               </span>
               <ul className="flex list-disc flex-col gap-0.5 pl-4">
-                <li>키우면 — 더 넓은 요소만 대상이 되는 대신, 대상이 된 요소는 더 깊게 눌린다(가로 축소 한도도 커진다).</li>
+                <li>
+                  키우면 — 더 넓은 요소만 대상이 되는 대신, 대상이 된 요소는 더 깊게 눌린다(가로
+                  축소 한도도 커진다).
+                </li>
                 <li>줄이면 — 더 많은 요소가 대상이 되는 대신, 눌림은 더 얕아진다.</li>
               </ul>
             </div>
@@ -564,7 +560,9 @@ export function PressScalePlayground() {
               </span>
               <ul className="flex list-disc flex-col gap-0.5 pl-4">
                 <li>키우면 — 더 큰 요소까지 보호 대상이 되고, 보호된 요소는 눌림이 약해진다.</li>
-                <li>줄이면 — 보호 범위가 좁아져 작은 요소일수록 깊게 눌린다. 0이면 보호가 꺼진다.</li>
+                <li>
+                  줄이면 — 보호 범위가 좁아져 작은 요소일수록 깊게 눌린다. 0이면 보호가 꺼진다.
+                </li>
               </ul>
             </div>
           }
@@ -641,15 +639,24 @@ export function PressScalePlayground() {
           </thead>
           <tbody>
             {(["xsmall", "small", "medium", "large"] as const).map((size) => (
-              <SpecimenRow
-                key={size}
-                size={size}
-                variant={variant}
-                customWidth={customWidth}
-                customHeight={customHeight}
-                options={options}
-                hold={hold}
-              />
+              <React.Fragment key={size}>
+                <ActionButtonPairRows
+                  raceLabel={size}
+                  size={size}
+                  variant={variant}
+                  options={options}
+                  hold={hold}
+                />
+                <ActionButtonPairRows
+                  raceLabel={`${size} custom`}
+                  size={size}
+                  variant={variant}
+                  width={customWidth}
+                  height={customHeight}
+                  options={options}
+                  hold={hold}
+                />
+              </React.Fragment>
             ))}
             <CheckmarkSpecimenRow options={options} hold={hold} />
             <SelectBoxSpecimenRow columns={1} options={options} hold={hold} />
@@ -660,8 +667,8 @@ export function PressScalePlayground() {
 
       <p className="mt-3 text-xs text-fd-muted-foreground">
         Checkmark medium(20×20)은 실제 쓰이는 인터랙션 요소 중 가장 작은 축 — 기본값에서 이미
-        minPerspective(24) 보호가 적용된다. Checkmark와 SelectBox는 아직 컴포넌트 자체에 눌림
-        축소가 들어가 있지 않아, 이 페이지에서 ActionButton과 같은 방식을 재현해 적용했다.
+        minPerspective(24) 보호가 적용된다. Checkmark와 SelectBox는 아직 컴포넌트 자체에 눌림 축소가
+        들어가 있지 않아, 이 페이지에서 ActionButton과 같은 방식을 재현해 적용했다.
       </p>
 
       {/* Same consumption rules as the action-button recipe, reproduced for
