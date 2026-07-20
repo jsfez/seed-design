@@ -22,7 +22,7 @@ data:
         default: 10px
     $radius.r3:
       values:
-        default: 12px
+        default: 24px
     $radius.r3_5:
       values:
         default: 14px

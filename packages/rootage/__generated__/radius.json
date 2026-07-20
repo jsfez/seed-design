@@ -67,7 +67,7 @@
           "default": {
             "type": "dimension",
             "value": {
-              "value": 12,
+              "value": 24,
               "unit": "px"
             }
           }
