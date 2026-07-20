@@ -10,3 +10,10 @@ export type { BreakpointProviderProps } from "./providers/BreakpointProvider";
 
 // unstable_StyleProps is unstable and will be changed or removed without prior notice
 export type { StyleProps as unstable_StyleProps } from "./utils/styled";
+
+// Press scale experiment — unstable, will be changed or removed without prior notice
+export {
+  computePressScale as unstable_computePressScale,
+  PressScaleConfigProvider as unstable_PressScaleConfigProvider,
+} from "./utils/pressScale";
+export type { PressScaleOptions as unstable_PressScaleOptions } from "./utils/pressScale";

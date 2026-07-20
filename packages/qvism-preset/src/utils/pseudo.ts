@@ -30,6 +30,7 @@ export const engaged = ":--engaged";
 export const media = {
   isHoverableInputDevice: "@media (hover: hover) and (pointer: fine)",
   isNotHoverableInputDevice: "@media not all and (hover: hover) and (pointer: fine)",
+  prefersReducedMotion: "@media (prefers-reduced-motion: reduce)",
 } as const;
 
 export const loading = "[data-loading]";
