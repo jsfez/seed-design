@@ -31,24 +31,30 @@ for (const story of stories) {
       ).__STORYBOOK_PREVIEW__?.currentRender?.phase
       return phase === 'completed' || phase === 'finished'
     })
-    // Respect the repo's own `chromatic: { disableSnapshot: true }` story
-    // parameters (e.g. stories rendering random remote images).
-    const disableSnapshot = await page.evaluate(
+    // Reuse the repo's own `chromatic` story parameters rather than inventing
+    // new ones: `disableSnapshot` opts a story out, and `delay` is the render
+    // settling time the stories already declare (300ms via CHROMATIC_PARAMETERS
+    // in docs/stories/utils/parameters.ts).
+    const chromatic = await page.evaluate(
       () =>
         (
           window as unknown as {
             __STORYBOOK_PREVIEW__?: {
               currentRender?: {
                 story?: {
-                  parameters?: { chromatic?: { disableSnapshot?: boolean } }
+                  parameters?: {
+                    chromatic?: { disableSnapshot?: boolean; delay?: number }
+                  }
                 }
               }
             }
           }
-        ).__STORYBOOK_PREVIEW__?.currentRender?.story?.parameters?.chromatic
-          ?.disableSnapshot === true,
+        ).__STORYBOOK_PREVIEW__?.currentRender?.story?.parameters?.chromatic ?? {},
     )
-    test.skip(disableSnapshot, 'story opts out of snapshots (chromatic parameter)')
+    test.skip(
+      chromatic.disableSnapshot === true,
+      'story opts out of snapshots (chromatic parameter)',
+    )
     // Carousels/scrolling lists may settle on a non-deterministic offset:
     // pin every scroll position before capturing.
     await page.evaluate(() => {
@@ -61,6 +67,7 @@ for (const story of stories) {
     const isLoadingState = /load(ing|er)|skeleton|spinner|progress/i.test(
       `${story.title} ${story.name}`,
     )
+    if (chromatic.delay) await page.waitForTimeout(chromatic.delay)
     await argosScreenshot(page, story.id, {
       stabilize: isLoadingState ? { waitForAriaBusy: false } : true,
     })
